@@ -6,9 +6,15 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.concordium.wallet.core.multinetwork.AppNetwork
 import com.concordium.wallet.core.multiwallet.AppWallet
-import com.concordium.wallet.data.WalletStorage
+import com.concordium.wallet.core.tokens.LoadCIS2TokensMetadataUseCase
+import com.concordium.wallet.core.tokens.LoadCIS2TokensUseCase
+import com.concordium.wallet.core.tokens.LoadTokensBalancesUseCase
+import com.concordium.wallet.core.tokens.TokensInteractor
 import com.concordium.wallet.data.backend.AppBackends
+import com.concordium.wallet.data.backend.price.TokenPriceRepository
+import com.concordium.wallet.data.backend.repository.ProxyRepository
 import com.concordium.wallet.data.room.Identity
+import com.concordium.wallet.data.WalletStorage
 import com.concordium.wallet.util.Log
 import com.google.gson.Gson
 
@@ -23,6 +29,27 @@ class Session(
         gson = gson,
         network = network,
     )
+
+    private val proxyRepository by lazy {
+        ProxyRepository(backend = backends.proxy)
+    }
+
+    val tokenPriceRepository by lazy {
+        TokenPriceRepository(
+            proxyRepository = proxyRepository,
+        )
+    }
+
+    val tokensInteractor by lazy {
+        TokensInteractor(
+            proxyRepository = proxyRepository,
+            tokenPriceRepository = tokenPriceRepository,
+            walletStorage = walletStorage,
+            loadTokensBalancesUseCase = LoadTokensBalancesUseCase(),
+            loadCIS2TokensUseCase = LoadCIS2TokensUseCase(),
+            loadCIS2TokensMetadataUseCase = LoadCIS2TokensMetadataUseCase(),
+        )
+    }
     val walletStorage = WalletStorage(
         wallet = activeWallet,
         network = network,
