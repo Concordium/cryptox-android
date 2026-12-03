@@ -1,25 +1,26 @@
 package com.concordium.wallet.core.tokens
 
-import com.concordium.wallet.App
 import com.concordium.wallet.data.AccountRepository
-import com.concordium.wallet.data.ContractTokensRepository
-import com.concordium.wallet.data.PLTRepository
 import com.concordium.wallet.data.backend.price.TokenPriceRepository
 import com.concordium.wallet.data.backend.repository.ProxyRepository
 import com.concordium.wallet.data.backend.tokenmetadata.TokenMetadataBackendInstance
+import com.concordium.wallet.data.ContractTokensRepository
 import com.concordium.wallet.data.model.CCDToken
 import com.concordium.wallet.data.model.ContractToken
 import com.concordium.wallet.data.model.ProtocolLevelToken
 import com.concordium.wallet.data.model.ProtocolLevelTokenMetadata
-import com.concordium.wallet.data.model.Token
 import com.concordium.wallet.data.model.toContractToken
+import com.concordium.wallet.data.model.Token
+import com.concordium.wallet.data.PLTRepository
 import com.concordium.wallet.data.room.ContractTokenEntity
 import com.concordium.wallet.data.room.ProtocolLevelTokenEntity
+import com.concordium.wallet.data.WalletStorage
 import com.concordium.wallet.util.Log
 
 class TokensInteractor(
     private val proxyRepository: ProxyRepository,
     private val tokenPriceRepository: TokenPriceRepository,
+    private val walletStorage: WalletStorage,
     private val loadTokensBalancesUseCase: LoadTokensBalancesUseCase,
     private val loadCIS2TokensUseCase: LoadCIS2TokensUseCase,
     private val loadCIS2TokensMetadataUseCase: LoadCIS2TokensMetadataUseCase,
@@ -34,7 +35,7 @@ class TokensInteractor(
     ): Result<List<Token>> = runCatching {
 
         val contractTokensRepository = ContractTokensRepository(
-            App.appCore.session.walletStorage.database.contractTokenDao()
+            walletStorage.database.contractTokenDao()
         )
 
         val ccdToken = getCCDDefaultToken(accountAddress, ccdWithTotalBalance)
@@ -45,7 +46,7 @@ class TokensInteractor(
                 .map(ContractTokenEntity::toContractToken)
 
         val pltRepository = PLTRepository(
-            App.appCore.session.walletStorage.database.protocolLevelTokenDao()
+            walletStorage.database.protocolLevelTokenDao()
         )
 
         val pltTokens =
@@ -146,7 +147,7 @@ class TokensInteractor(
         return when (token) {
             is ContractToken -> {
                 val contractTokensRepository = ContractTokensRepository(
-                    App.appCore.session.walletStorage.database.contractTokenDao()
+                    walletStorage.database.contractTokenDao()
                 )
                 contractTokensRepository.delete(
                     accountAddress = accountAddress,
@@ -158,7 +159,7 @@ class TokensInteractor(
 
             is ProtocolLevelToken -> {
                 val pltRepository = PLTRepository(
-                    App.appCore.session.walletStorage.database.protocolLevelTokenDao()
+                    walletStorage.database.protocolLevelTokenDao()
                 )
                 pltRepository.hideToken(accountAddress, token.tokenId)
                 Result.success(true)
@@ -172,14 +173,14 @@ class TokensInteractor(
         when (token) {
             is ContractToken -> {
                 val contractTokensRepository = ContractTokensRepository(
-                    App.appCore.session.walletStorage.database.contractTokenDao()
+                    walletStorage.database.contractTokenDao()
                 )
                 contractTokensRepository.unmarkNewlyReceived(token.token)
             }
 
             is ProtocolLevelToken -> {
                 val pltRepository = PLTRepository(
-                    App.appCore.session.walletStorage.database.protocolLevelTokenDao()
+                    walletStorage.database.protocolLevelTokenDao()
                 )
                 pltRepository.unmarkNewlyReceived(token.tokenId)
             }
@@ -193,7 +194,7 @@ class TokensInteractor(
         withTotalBalance: Boolean = false,
     ): CCDToken {
         val accountRepository = AccountRepository(
-            App.appCore.session.walletStorage.database.accountDao()
+            walletStorage.database.accountDao()
         )
         return CCDToken(
             account = accountRepository.findByAddress(accountAddress)

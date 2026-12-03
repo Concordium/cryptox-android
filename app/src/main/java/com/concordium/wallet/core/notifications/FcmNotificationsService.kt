@@ -1,16 +1,16 @@
 package com.concordium.wallet.core.notifications
 
 import com.concordium.wallet.App
-import com.concordium.wallet.core.tokens.TokensInteractor
+import com.concordium.wallet.core.Session
 import com.concordium.wallet.data.AccountRepository
-import com.concordium.wallet.data.ContractTokensRepository
-import com.concordium.wallet.data.PLTRepository
 import com.concordium.wallet.data.backend.tokenmetadata.TokenMetadataBackendInstance
+import com.concordium.wallet.data.ContractTokensRepository
 import com.concordium.wallet.data.cryptolib.ContractAddress
 import com.concordium.wallet.data.model.ContractToken
 import com.concordium.wallet.data.model.ContractTokenMetadata
 import com.concordium.wallet.data.model.ProtocolLevelToken
 import com.concordium.wallet.data.model.toContractToken
+import com.concordium.wallet.data.PLTRepository
 import com.concordium.wallet.data.room.ContractTokenEntity
 import com.concordium.wallet.data.room.ProtocolLevelTokenEntity
 import com.concordium.wallet.util.Log
@@ -18,19 +18,14 @@ import com.concordium.wallet.util.toBigInteger
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.google.gson.annotations.SerializedName
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import kotlinx.coroutines.SupervisorJob
 
-class FcmNotificationsService :
-    FirebaseMessagingService(),
-    KoinComponent {
+class FcmNotificationsService : FirebaseMessagingService() {
 
     private val serviceCoroutineContext = Dispatchers.IO + SupervisorJob()
-    private val tokenInteractor: TokensInteractor by inject()
 
     override fun onNewToken(token: String) = runBlocking(serviceCoroutineContext) {
         Log.d("updating_subscriptions_with_new_token: \ntoken=$token")
@@ -203,12 +198,13 @@ class FcmNotificationsService :
     private suspend fun handlePltTx(data: Map<String, String>) {
         Log.d("handling_plt_tx")
 
+        val session = App.appCore.session
         val amount = data.getAmount("value")
         val tokenId = data.getByKey("token_id")
-        val recipientAccount = data.getRecipientAccount()
+        val recipientAccount = data.getRecipientAccount(session)
 
         val pltRepository =
-            PLTRepository(App.appCore.session.walletStorage.database.protocolLevelTokenDao())
+            PLTRepository(session.walletStorage.database.protocolLevelTokenDao())
 
         val existingProtocolLevelToken =
             pltRepository
@@ -226,7 +222,7 @@ class FcmNotificationsService :
             )
 
             val newlyReceivedToken =
-                tokenInteractor
+                session.tokensInteractor
                     .loadProtocolLevelTokenWithMetadata(
                         accountAddress = recipientAccount.address,
                         tokenId = tokenId,
@@ -273,9 +269,11 @@ class FcmNotificationsService :
     private fun Map<String, String>.getByKey(key: String): String =
         this[key] ?: error("$key is missing or invalid")
 
-    private suspend fun Map<String, String>.getRecipientAccount() =
+    private suspend fun Map<String, String>.getRecipientAccount(
+        session: Session = App.appCore.session,
+    ) =
         getByKey("recipient").let { address ->
-            AccountRepository(App.appCore.session.walletStorage.database.accountDao())
+            AccountRepository(session.walletStorage.database.accountDao())
                 .findByAddress(address)
                 ?: error("Recipient account not found in wallet: $address")
         }
