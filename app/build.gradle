@@ -24,9 +24,9 @@ android {
     // https://semver.org/
     def versionMajor = 1
     def versionMinor = 20
-    def versionPatch = 3
+    def versionPatch = 4
     def versionMeta = ""
-    def versionCodeIncremental = 1509
+    def versionCodeIncremental = 1510
 
     defaultConfig {
         applicationId "com.pioneeringtechventures.wallet"
