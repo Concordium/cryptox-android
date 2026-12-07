@@ -138,4 +138,114 @@ class IpfsGatewayFallbackTest {
             IpfsGatewayFallback.getUrls(original),
         )
     }
+
+    @Test
+    fun `Pinata URL generates fallbacks without duplicates`() {
+        val original = "https://gateway.pinata.cloud/ipfs/$cid"
+
+        assertEquals(
+            listOf(
+                original,
+                "https://ipfs.filebase.io/ipfs/$cid",
+                "https://ipfs.orbitor.dev/ipfs/$cid",
+            ),
+            IpfsGatewayFallback.getUrls(original),
+        )
+    }
+
+    @Test
+    fun `Filebase URL generates fallbacks without duplicates`() {
+        val original = "https://ipfs.filebase.io/ipfs/$cid"
+
+        assertEquals(
+            listOf(
+                original,
+                "https://gateway.pinata.cloud/ipfs/$cid",
+                "https://ipfs.orbitor.dev/ipfs/$cid",
+            ),
+            IpfsGatewayFallback.getUrls(original),
+        )
+    }
+
+    @Test
+    fun `Orbitor URL generates fallbacks without duplicates`() {
+        val original = "https://ipfs.orbitor.dev/ipfs/$cid"
+
+        assertEquals(
+            listOf(
+                original,
+                "https://ipfs.filebase.io/ipfs/$cid",
+                "https://gateway.pinata.cloud/ipfs/$cid",
+            ),
+            IpfsGatewayFallback.getUrls(original),
+        )
+    }
+
+    @Test
+    fun `supported gateway URL preserves nested path`() {
+        val suffix = "/images/token%20icon.png"
+        val original =
+            "https://gateway.pinata.cloud/ipfs/$cid$suffix"
+
+        assertEquals(
+            listOf(
+                original,
+                "https://ipfs.filebase.io/ipfs/$cid$suffix",
+                "https://ipfs.orbitor.dev/ipfs/$cid$suffix",
+            ),
+            IpfsGatewayFallback.getUrls(original),
+        )
+    }
+
+    @Test
+    fun `uppercase supported gateway hostname is not duplicated`() {
+        val original = "https://GATEWAY.PINATA.CLOUD/ipfs/$cid"
+
+        assertEquals(
+            listOf(
+                original,
+                "https://ipfs.filebase.io/ipfs/$cid",
+                "https://ipfs.orbitor.dev/ipfs/$cid",
+            ),
+            IpfsGatewayFallback.getUrls(original),
+        )
+    }
+
+    @Test
+    fun `unsupported variants of supported gateways remain unchanged`() {
+        val urls = listOf(
+            "http://gateway.pinata.cloud/ipfs/$cid",
+            "https://gateway.pinata.cloud:8443/ipfs/$cid",
+            "https://user@gateway.pinata.cloud/ipfs/$cid",
+            "https://gateway.pinata.cloud/ipfs/$cid?download=1",
+            "https://gateway.pinata.cloud/ipfs/$cid#fragment",
+            "https://gateway.pinata.cloud/not-ipfs/$cid",
+            "https://gateway.pinata.cloud/ipfs/",
+        )
+
+        urls.forEach { url ->
+            assertEquals(
+                listOf(url),
+                IpfsGatewayFallback.getUrls(url),
+            )
+        }
+    }
+
+    @Test
+    fun `lookalike supported gateway domains are not rewritten`() {
+        val urls = listOf(
+            "https://gateway.pinata.cloud.evil.com/ipfs/$cid",
+            "https://fakegateway.pinata.cloud/ipfs/$cid",
+            "https://ipfs.filebase.io.evil.com/ipfs/$cid",
+            "https://ipfs.orbitor.dev.evil.com/ipfs/$cid",
+            "https://example.com/ipfs/$cid",
+        )
+
+        urls.forEach { url ->
+            assertEquals(
+                listOf(url),
+                IpfsGatewayFallback.getUrls(url),
+            )
+        }
+    }
 }

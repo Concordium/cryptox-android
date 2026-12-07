@@ -10,6 +10,11 @@ object IpfsGatewayFallback {
         "https://ipfs.orbitor.dev",
     )
 
+    private val pathBasedGatewayHosts =
+        listOf("ipfs.io") + gateways.map {
+            URI(it).host
+        }
+
     fun getUrls(originalUrl: String): List<String> {
         val uri = try {
             URI(originalUrl)
@@ -31,7 +36,10 @@ object IpfsGatewayFallback {
         val cid: String
         val suffix: String
 
-        if (host.equals("ipfs.io", ignoreCase = true)) {
+        if (pathBasedGatewayHosts.any {
+                it.equals(host, ignoreCase = true)
+            }
+        ) {
             val match = Regex(
                 "^/ipfs/([A-Za-z0-9]+)(/.*)?$"
             ).matchEntire(uri.rawPath ?: "")
@@ -57,8 +65,12 @@ object IpfsGatewayFallback {
         }
 
         return listOf(originalUrl) +
-            gateways.map { gateway ->
-                "$gateway/ipfs/$cid$suffix"
-            }
+            gateways
+                .filterNot { gateway ->
+                    URI(gateway).host.equals(host, ignoreCase = true)
+                }
+                .map { gateway ->
+                    "$gateway/ipfs/$cid$suffix"
+                }
     }
 }
