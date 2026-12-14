@@ -32,10 +32,14 @@ data class ContractToken(
 
     override val thumbnailUrl: String?
         get() =
-            metadata
-                ?.thumbnail
-                ?.url
-                ?.takeIf(String::isNotBlank)
+            metadata?.thumbnail?.url?.takeIf(String::isNotBlank)
+                ?: metadata?.display?.url?.takeIf(String::isNotBlank)
+
+    override val imageUrls: List<String>
+        get() = listOfNotNull(
+            metadata?.thumbnail?.url?.takeIf(String::isNotBlank),
+            metadata?.display?.url?.takeIf(String::isNotBlank),
+        ).distinct()
 
     val isUnique: Boolean
         get() = metadata?.unique == true
