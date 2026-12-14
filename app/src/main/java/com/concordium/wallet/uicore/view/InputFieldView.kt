@@ -133,12 +133,30 @@ class InputFieldView @JvmOverloads constructor(
     }
 
     fun setOnSearchDoneListener(listener: () -> Unit) {
-        binding.edittext.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
-                listener.invoke()
-                true
-            } else {
-                false
+        binding.edittext.setOnEditorActionListener { _, actionId, event ->
+            val isImeDone = event == null &&
+                actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+
+            val isEnterKey = event != null &&
+                (event.keyCode == android.view.KeyEvent.KEYCODE_ENTER ||
+                    event.keyCode == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER)
+
+            when {
+                isImeDone -> {
+                    listener.invoke()
+                    true
+                }
+
+                isEnterKey -> {
+                    if (event.action == android.view.KeyEvent.ACTION_DOWN &&
+                        event.repeatCount == 0
+                    ) {
+                        listener.invoke()
+                    }
+                    true
+                }
+
+                else -> false
             }
         }
     }
