@@ -1,6 +1,7 @@
 package com.concordium.wallet.data.model
 
 import com.concordium.wallet.data.room.ContractTokenEntity
+import com.concordium.wallet.util.HtmlEntityDecoder
 import java.math.BigInteger
 
 data class ContractToken(
@@ -43,6 +44,33 @@ data class ContractToken(
 
     val isUnique: Boolean
         get() = metadata?.unique == true
+
+    private val decodedName: String?
+        get() = metadata?.name
+            ?.let(HtmlEntityDecoder::decode)
+            ?.takeIf(String::isNotBlank)
+
+    private val decodedSymbol: String?
+        get() = metadata?.symbol
+            ?.let(HtmlEntityDecoder::decode)
+            ?.takeIf(String::isNotBlank)
+
+    private val fallbackDisplayName: String
+        get() = token.takeIf(String::isNotBlank)
+            ?: "<$contractIndex, $subIndex>"
+
+    val displayName: String
+        get() = if (isUnique) {
+            displayFullName
+        } else {
+            decodedSymbol ?: decodedName ?: fallbackDisplayName
+        }
+
+    val displayFullName: String
+        get() = decodedName ?: decodedSymbol ?: fallbackDisplayName
+
+    val displaySymbol: String
+        get() = decodedSymbol.orEmpty()
 }
 
 fun ContractTokenEntity.toContractToken(
