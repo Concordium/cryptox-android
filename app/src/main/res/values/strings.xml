@@ -1565,4 +1565,6 @@
     <string name="discard_network_changes_confirmation">Are you sure you want to discard the current Custom Network changes?</string>
     <string name="keep_editing">Keep Editing</string>
     <string name="discard">Discard</string>
+    <string name="cis_copy_raw_metadata">Copy Raw Metadata</string>
+    <string name="cis_raw_metadata_copied">Raw metadata copied</string>
 </resources>

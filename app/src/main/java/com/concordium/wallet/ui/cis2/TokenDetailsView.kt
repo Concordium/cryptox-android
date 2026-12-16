@@ -1,7 +1,13 @@
 package com.concordium.wallet.ui.cis2
 
 import android.content.Context
+import com.concordium.wallet.util.TokenDescriptionUrlValidator
+import android.text.SpannableString
+import android.text.method.LinkMovementMethod
+import android.text.style.URLSpan
+import android.text.util.Linkify
 import android.view.View
+import androidx.core.text.HtmlCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.FragmentManager
 import com.concordium.wallet.R
@@ -61,6 +67,7 @@ class TokenDetailsView(
         val prettyPrintingGson =
             GsonBuilder()
                 .setPrettyPrinting()
+                .disableHtmlEscaping()
                 .create()
 
         val rawMetadata: String? = when (token) {
@@ -115,9 +122,77 @@ class TokenDetailsView(
 
         if (description != null) {
             binding.descriptionHolder.visibility = View.VISIBLE
-            binding.description.text = description
+            val containsHtml = Regex(
+                """</?[a-zA-Z][^>]*>|&(?:#[0-9]+|#x[0-9a-fA-F]+|[a-zA-Z]+);"""
+            ).containsMatchIn(description)
+
+            val formattedDescription = if (containsHtml) {
+                HtmlCompat.fromHtml(
+                    description,
+                    HtmlCompat.FROM_HTML_MODE_COMPACT,
+                ).trim()
+            } else {
+                description
+            }
+
+            val linkedDescription = SpannableString(formattedDescription)
+
+            // Keep only valid HTTPS links from HTML metadata.
+            linkedDescription.getSpans(
+                0,
+                linkedDescription.length,
+                URLSpan::class.java,
+            ).forEach { span ->
+                if (!isAllowedDescriptionUrl(span.url)) {
+                    linkedDescription.removeSpan(span)
+                }
+            }
+
+            // Detect plain-text URLs without removing HTML formatting.
+            val detectedLinks = SpannableString(
+                formattedDescription.toString()
+            )
+
+            Linkify.addLinks(
+                detectedLinks,
+                Linkify.WEB_URLS,
+            )
+
+            detectedLinks.getSpans(
+                0,
+                detectedLinks.length,
+                URLSpan::class.java,
+            ).forEach { span ->
+                val start = detectedLinks.getSpanStart(span)
+                val end = detectedLinks.getSpanEnd(span)
+
+                val hasExistingLink = linkedDescription.getSpans(
+                    start,
+                    end,
+                    URLSpan::class.java,
+                ).isNotEmpty()
+
+                if (
+                    isAllowedDescriptionUrl(span.url) &&
+                    !hasExistingLink
+                ) {
+                    linkedDescription.setSpan(
+                        URLSpan(span.url),
+                        start,
+                        end,
+                        detectedLinks.getSpanFlags(span),
+                    )
+                }
+            }
+
+            binding.description.text = linkedDescription
+            binding.description.movementMethod =
+                LinkMovementMethod.getInstance()
         }
     }
+
+    private fun isAllowedDescriptionUrl(url: String): Boolean =
+        TokenDescriptionUrlValidator.isAllowed(url)
 
     private fun setOwnership(token: ContractToken) {
         if (token.isUnique) {
@@ -141,7 +216,7 @@ class TokenDetailsView(
                 context.getString(R.string.account_details_ccd_token)
 
             is ContractToken ->
-                token.metadata?.name ?: token.symbol
+                token.displayFullName
 
             is ProtocolLevelToken ->
                 token.name ?: token.symbol
