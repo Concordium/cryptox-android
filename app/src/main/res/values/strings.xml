@@ -609,6 +609,7 @@
     <string name="cis_transaction_send_tokens">Transaction: Send tokens</string>
     <string name="cis_sender">Sender</string>
     <string name="cis_amount">Amount (%1$s):</string>
+    <string name="cis_amount_without_symbol">Amount:</string>
     <string name="cis_token">Token</string>
     <string name="cis_token_id">Token ID</string>
     <string name="cis_receiver">Receiver</string>
