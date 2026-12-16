@@ -61,14 +61,31 @@ class SendTokenReceiptActivity : BaseActivity(
         sliderButton = binding.sendFunds
         binding.senderName.text = viewModel.sendTokenData.account.getAccountName()
         binding.senderAddress.text = viewModel.sendTokenData.account.address
-        binding.amountTitle.text =
-            if (token is ContractToken && token.isUnique)
+        val displaySymbol = if (token is ContractToken)
+            token.displaySymbol
+        else
+            token.symbol
+
+        val showTokenName = token is ContractToken &&
+            (token.isUnique || displaySymbol.isBlank())
+
+        binding.amountTitle.text = when {
+            token is ContractToken && token.isUnique ->
                 getString(R.string.cis_token_quantity)
+
+            token is ContractToken && displaySymbol.isBlank() ->
+                getString(R.string.cis_amount_without_symbol)
+
+            else ->
+                getString(R.string.cis_amount, displaySymbol)
+        }
+
+        binding.confirmationTokenName.isVisible = showTokenName
+        binding.confirmationTokenName.text =
+            if (token is ContractToken && showTokenName)
+                token.displayFullName
             else
-                getString(
-                    R.string.cis_amount,
-                    token.symbol,
-                )
+                ""
         binding.amount.text =
             CurrencyUtil.formatGTU(viewModel.sendTokenData.amount, token)
         binding.receiver.text = viewModel.sendTokenData.receiverAddress
@@ -91,8 +108,8 @@ class SendTokenReceiptActivity : BaseActivity(
             token
         )
         binding.transactionSymbol.text =
-            if (token is ContractToken && token.isUnique)
-                getString(R.string.cis_token_quantity)
+            if (token is ContractToken)
+                token.displayName
             else
                 token.symbol
 

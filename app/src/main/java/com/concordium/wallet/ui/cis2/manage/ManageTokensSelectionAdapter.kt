@@ -52,15 +52,10 @@ class ManageTokensSelectionAdapter(
         val token = dataSet[position]
 
         holder.binding.title.text =
-            when {
-                (token is ContractToken && token.isUnique) ->
-                    token.metadata?.name ?: ""
-
-                (token is ContractToken && token.symbol.isEmpty()) ->
-                    token.token
-
-                else -> token.symbol
-            }
+            if (token is ContractToken)
+                token.displayName
+            else
+                token.symbol
 
         if (token is ContractToken && token.isUnique) {
             holder.binding.subtitle.text =

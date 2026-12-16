@@ -7,6 +7,7 @@
     android:orientation="vertical">
 
     <LinearLayout
+        android:id="@+id/token_metadata_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/mw24_container_primary_background"

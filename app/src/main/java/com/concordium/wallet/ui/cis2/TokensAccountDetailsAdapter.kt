@@ -115,8 +115,8 @@ class TokensAccountDetailsAdapter(
             }
 
             title.text =
-                if (token is ContractToken && token.isUnique)
-                    token.metadata?.name ?: ""
+                if (token is ContractToken)
+                    token.displayName
                 else
                     token.symbol
 

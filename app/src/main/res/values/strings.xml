@@ -609,6 +609,7 @@
     <string name="cis_transaction_send_tokens">Transaction: Send tokens</string>
     <string name="cis_sender">Sender</string>
     <string name="cis_amount">Amount (%1$s):</string>
+    <string name="cis_amount_without_symbol">Amount:</string>
     <string name="cis_token">Token</string>
     <string name="cis_token_id">Token ID</string>
     <string name="cis_receiver">Receiver</string>
@@ -1564,4 +1565,6 @@
     <string name="discard_network_changes_confirmation">Are you sure you want to discard the current Custom Network changes?</string>
     <string name="keep_editing">Keep Editing</string>
     <string name="discard">Discard</string>
+    <string name="cis_copy_raw_metadata">Copy Raw Metadata</string>
+    <string name="cis_raw_metadata_copied">Raw metadata copied</string>
 </resources>

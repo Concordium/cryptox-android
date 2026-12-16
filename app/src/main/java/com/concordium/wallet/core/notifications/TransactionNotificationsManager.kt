@@ -63,7 +63,7 @@ class TransactionNotificationsManager(
     ): Notification {
         val title = context.getString(
             R.string.template_transaction_received_notification_title,
-            "${CurrencyUtil.formatGTU(receivedAmount, token)} ${token.symbol}"
+            "${CurrencyUtil.formatGTU(receivedAmount, token)} ${token.displayName}"
         )
         val notification = buildNotification(title, account) {
             if (!token.isNewlyReceived) {

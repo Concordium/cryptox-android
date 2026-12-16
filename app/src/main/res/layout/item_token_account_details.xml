@@ -44,74 +44,76 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:src="@drawable/ic_logo_placeholder" />
 
-        <TextView
-            android:id="@+id/title"
-            style="@style/MW24_Typography_Label_L_Medium"
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/right_content_barrier"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="start"
+            app:barrierAllowsGoneWidgets="false"
+            app:constraint_referenced_ids="balance,subtitle,at_disposal_label" />
+
+        <LinearLayout
+            android:id="@+id/title_row"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/size8"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/cryptox_white_main"
+            android:layout_marginEnd="@dimen/size8"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             app:layout_constrainedWidth="true"
             app:layout_constraintBottom_toTopOf="@id/subtitle_layout"
-            app:layout_constraintEnd_toStartOf="@id/notice"
+            app:layout_constraintEnd_toStartOf="@id/right_content_barrier"
             app:layout_constraintHorizontal_bias="0"
-            app:layout_constraintHorizontal_chainStyle="packed"
             app:layout_constraintStart_toEndOf="@id/token_icon"
-            app:layout_constraintTop_toTopOf="@id/token_icon"
-            app:layout_goneMarginEnd="12dp"
-            tools:text="wBTC" />
-
-        <LinearLayout
-            android:id="@+id/earning_label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="@id/title"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0"
-            app:layout_constraintStart_toEndOf="@id/title"
-            app:layout_constraintTop_toTopOf="@id/title"
-            tools:visibility="visible">
+            app:layout_constraintTop_toTopOf="@id/token_icon">
 
             <TextView
-                style="@style/MW24_Typography_Label_Main"
+                android:id="@+id/title"
+                style="@style/MW24_Typography_Label_L_Medium"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/cis_percent"
-                android:textColor="@color/mw24_content_accent_secondary" />
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/cryptox_white_main"
+                tools:text="wBTC" />
+
+            <ImageView
+                android:id="@+id/plt_in_allow_list_icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/mw24_ic_circled_block_deny"
+                app:tint="@color/mw24_content_accent_secondary" />
+
+            <View
+                android:id="@+id/notice"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/simple_circle_bg"
+                android:backgroundTint="@color/mw24_attention_red" />
+
+            <LinearLayout
+                android:id="@+id/earning_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    style="@style/MW24_Typography_Label_Main"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/cis_percent"
+                    android:textColor="@color/mw24_content_accent_secondary" />
+            </LinearLayout>
+
         </LinearLayout>
-
-        <View
-            android:id="@+id/notice"
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:layout_marginHorizontal="8dp"
-            android:background="@drawable/simple_circle_bg"
-            android:backgroundTint="@color/mw24_attention_red"
-            app:layout_constraintBottom_toBottomOf="@id/title"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0"
-            app:layout_constraintStart_toEndOf="@id/plt_in_allow_list_icon"
-            app:layout_constraintTop_toTopOf="@id/title" />
-
-        <ImageView
-            android:id="@+id/plt_in_allow_list_icon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/mw24_ic_circled_block_deny"
-            app:layout_constraintBottom_toBottomOf="@id/title"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0"
-            app:layout_constraintStart_toEndOf="@id/title"
-            app:layout_constraintTop_toTopOf="@id/title"
-            app:tint="@color/mw24_content_accent_secondary" />
 
         <LinearLayout
             android:id="@+id/subtitle_layout"
@@ -120,8 +122,8 @@
             android:layout_marginTop="4dp"
             android:orientation="horizontal"
             app:layout_constraintBottom_toBottomOf="@id/token_icon"
-            app:layout_constraintStart_toStartOf="@id/title"
-            app:layout_constraintTop_toBottomOf="@id/title">
+            app:layout_constraintStart_toStartOf="@id/title_row"
+            app:layout_constraintTop_toBottomOf="@id/title_row">
 
             <TextView
                 android:id="@+id/token_type"

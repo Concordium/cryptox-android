@@ -131,6 +131,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
+                    android:layout_marginEnd="@dimen/size8"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textAppearance="@style/MW24_Typography_Label_Main"
@@ -141,7 +142,6 @@
                     app:layout_constraintHorizontal_chainStyle="packed"
                     app:layout_constraintStart_toEndOf="@id/token_icon"
                     app:layout_constraintTop_toTopOf="@id/token_icon"
-                    app:layout_constraintWidth_default="wrap"
                     app:layout_goneMarginEnd="12dp"
                     tools:text="wBTC" />
 

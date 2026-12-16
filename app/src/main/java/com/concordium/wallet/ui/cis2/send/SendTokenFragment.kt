@@ -301,8 +301,8 @@ class SendTokenFragment : Fragment() {
             val decimals = token.decimals
             binding.balance.text = CurrencyUtil.formatGTU(token.balance, decimals)
             binding.token.text =
-                if (token is ContractToken && token.isUnique)
-                    token.metadata?.name ?: ""
+                if (token is ContractToken)
+                    token.displayName
                 else
                     token.symbol
             if (token is ContractToken && token.isUnique && token.balance.signum() > 0) {
@@ -317,7 +317,11 @@ class SendTokenFragment : Fragment() {
             }
             binding.amount.decimals = decimals
 
-            binding.balanceSymbol.text = token.symbol
+            binding.balanceSymbol.text =
+                if (token is ContractToken)
+                    token.displaySymbol
+                else
+                    token.symbol
 
             binding.memoLayout.isVisible = token !is ContractToken
             setMemoText(viewModel.getMemoText() ?: "")
