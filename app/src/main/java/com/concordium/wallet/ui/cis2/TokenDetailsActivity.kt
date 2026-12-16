@@ -7,6 +7,7 @@ import android.view.View
 import androidx.activity.viewModels
 import androidx.core.view.isVisible
 import com.concordium.wallet.R
+import com.concordium.wallet.data.model.ContractToken
 import com.concordium.wallet.data.model.CCDToken
 import com.concordium.wallet.data.model.Token
 import com.concordium.wallet.data.room.Account
@@ -16,12 +17,12 @@ import com.concordium.wallet.extension.showSingle
 import com.concordium.wallet.ui.MainActivity
 import com.concordium.wallet.ui.account.accountdetails.AccountReleaseScheduleActivity
 import com.concordium.wallet.ui.base.BaseActivity
-import com.concordium.wallet.util.Log
 import com.concordium.wallet.util.getSerializable
 import java.math.BigInteger
 
 class TokenDetailsActivity : BaseActivity(R.layout.activity_token_details) {
     private lateinit var binding: ActivityTokenDetailsBinding
+    private lateinit var tokenBackground: TokenBackgroundView
 
     private val viewModel: TokenDetailsViewModel by viewModels()
 
@@ -48,13 +49,23 @@ class TokenDetailsActivity : BaseActivity(R.layout.activity_token_details) {
         val token = intent.getSerializableExtra(TOKEN) as Token
         viewModel.tokenDetailsData.selectedToken = token
 
-        Log.d("TOKEN : ${viewModel.tokenDetailsData}")
-        Log.d("ACCOUNT : ${viewModel.tokenDetailsData.account}")
 
         setActionBarTitle(getString(R.string.cis_token_details_balance))
         hideActionBarBack(true)
 
         setBalances(token)
+
+        tokenBackground = TokenBackgroundView(
+            imageView = binding.tokenBackgroundImage,
+            overlayView = binding.tokenBackgroundOverlay,
+            cards = listOf(
+                binding.detailsLayout.tokenMetadataCard,
+                binding.detailsLayout.rawMetadataBtn,
+                binding.detailsLayout.hideToken,
+                binding.detailsLayout.releaseScheduleBtn,
+            ),
+        )
+        tokenBackground.showTokenBackground(token)
 
         TokenDetailsView(
             binding = binding.detailsLayout,
@@ -74,9 +85,21 @@ class TokenDetailsActivity : BaseActivity(R.layout.activity_token_details) {
         }
     }
 
+    override fun onDestroy() {
+        if (::tokenBackground.isInitialized) {
+            tokenBackground.clear()
+        }
+        super.onDestroy()
+    }
+
     private fun handleNewlyReceivedToken(token: Token) {
         viewModel.unmarkNewlyReceivedSelectedToken()
-        showNewlyReceivedNotice(tokenName = token.symbol)
+        showNewlyReceivedNotice(
+            tokenName = if (token is ContractToken)
+                token.displayName
+            else
+                token.symbol,
+        )
         setResult(
             RESULT_OK,
             Intent().putExtra(CHANGED, true)
@@ -100,8 +123,14 @@ class TokenDetailsActivity : BaseActivity(R.layout.activity_token_details) {
             else
                 token.balance
 
+        val displaySymbol = if (token is ContractToken)
+            token.displaySymbol
+        else
+            token.symbol
+
         binding.walletInfoCard.totalBalanceTextview.text =
-            CurrencyUtil.formatGTU(balance, token) + " ${token.symbol}"
+            CurrencyUtil.formatGTU(balance, token) +
+                if (displaySymbol.isNotBlank()) " $displaySymbol" else ""
 
         viewModel.tokenDetailsData.account?.readOnly?.let {
             binding.walletInfoCard.readonlyDesc.visibility = if (it) View.VISIBLE else View.GONE
