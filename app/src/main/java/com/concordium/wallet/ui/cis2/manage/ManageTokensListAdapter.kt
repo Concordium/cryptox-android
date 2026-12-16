@@ -27,6 +27,7 @@ class ManageTokensListAdapter : RecyclerView.Adapter<ManageTokensListAdapter.Vie
     }
 
     interface TokenClickListener {
+        fun onTokenClick(token: Token)
         fun onHideClick(token: Token)
     }
 
@@ -60,10 +61,14 @@ class ManageTokensListAdapter : RecyclerView.Adapter<ManageTokensListAdapter.Vie
         holder.iconView.showTokenIcon(token)
 
         holder.binding.title.text =
-            if (token is ContractToken && token.isUnique)
-                token.metadata?.name ?: ""
+            if (token is ContractToken)
+                token.displayName
             else
                 token.symbol
+
+        holder.binding.root.setOnClickListener {
+            tokenClickListener?.onTokenClick(token)
+        }
 
         holder.binding.hideBtn.isVisible = token !is CCDToken
         holder.binding.hideBtn.setOnClickListener {

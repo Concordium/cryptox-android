@@ -76,7 +76,7 @@ class ManageTokenListViewModel(application: Application) : AndroidViewModel(appl
 
             is ContractToken -> {
                 val token = uiState.value.selectedToken as ContractToken
-                token.metadata?.symbol ?: token.metadata?.name ?: ""
+                token.displayName
             }
 
             else -> ""

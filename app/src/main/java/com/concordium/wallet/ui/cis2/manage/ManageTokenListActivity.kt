@@ -12,6 +12,7 @@ import com.concordium.wallet.extension.collectWhenStarted
 import com.concordium.wallet.extension.showSingle
 import com.concordium.wallet.ui.base.BaseActivity
 import com.concordium.wallet.ui.cis2.HidingTokenDialog
+import com.concordium.wallet.ui.cis2.TokenDetailsActivity
 import com.concordium.wallet.ui.tokenmanager.ManageTokenListViewModel
 import com.concordium.wallet.uicore.toast.showCustomToast
 import com.concordium.wallet.util.getSerializable
@@ -98,6 +99,10 @@ class ManageTokenListActivity : BaseActivity(
         tokensAdapter = ManageTokensListAdapter()
         binding.tokensList.adapter = tokensAdapter
         tokensAdapter.setTokenClickListener(object : ManageTokensListAdapter.TokenClickListener {
+            override fun onTokenClick(token: Token) {
+                goToTokenDetails(token)
+            }
+
             override fun onHideClick(token: Token) {
                 onHideTokenClicked(token)
             }
@@ -123,6 +128,14 @@ class ManageTokenListActivity : BaseActivity(
         manageTokenListViewModel.deleteSelectedToken(account.address)
         manageTokenListViewModel.loadTokens(account.address)
         showToast()
+    }
+
+    private fun goToTokenDetails(token: Token) {
+        val intent = Intent(this, TokenDetailsActivity::class.java).apply {
+            putExtra(TokenDetailsActivity.ACCOUNT, account)
+            putExtra(TokenDetailsActivity.TOKEN, token as java.io.Serializable)
+        }
+        startActivity(intent)
     }
 
     private fun goToAddTokens() {

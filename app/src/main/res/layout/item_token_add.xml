@@ -19,16 +19,28 @@
         app:layout_constraintTop_toTopOf="parent"
         tools:src="@drawable/ic_logo_placeholder" />
 
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/right_content_barrier"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="start"
+        app:barrierAllowsGoneWidgets="false"
+        app:constraint_referenced_ids="subtitle,subtitle_error,selection" />
+
     <TextView
         android:id="@+id/title"
         style="@style/MW24_Typography_Label_Main"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:layout_marginStart="12dp"
         android:textColor="@color/cryptox_white_main"
         app:layout_constrainedWidth="true"
         app:layout_constraintBottom_toTopOf="@id/token_type"
         app:layout_constraintEnd_toStartOf="@id/plt_in_allow_list_icon"
+        android:layout_marginEnd="8dp"
+        app:layout_goneMarginEnd="8dp"
         app:layout_constraintHorizontal_bias="0"
         app:layout_constraintHorizontal_chainStyle="packed"
         app:layout_constraintStart_toEndOf="@id/token_icon"
@@ -43,7 +55,7 @@
         android:importantForAccessibility="no"
         android:src="@drawable/mw24_ic_circled_block_deny"
         app:layout_constraintBottom_toBottomOf="@id/title"
-        app:layout_constraintEnd_toStartOf="@id/subtitle_error"
+        app:layout_constraintEnd_toStartOf="@id/right_content_barrier"
         app:layout_constraintHorizontal_bias="0"
         app:layout_constraintStart_toEndOf="@id/title"
         app:layout_constraintTop_toTopOf="@id/title"
